@@ -1,0 +1,826 @@
+<?php include('admin/db_connect.php') ?>
+<div class="col-lg-12">
+<div class="row">
+
+
+ <!-- Sidebar -->
+ 
+ <aside class="sidebar-home col-lg-3 order-lg-first margintp">
+    <div class="side-menu-container">
+        <!-- <h2><i class="fas fa-bars"></i> MENU</h2> -->
+
+        <nav class="side-nav">
+            <ul class="menu menu-vertical sf-arrows sf-js-enabled">
+            <h2> 
+                <div href="/" class="menucolor">
+                    <i class="fas fa-bars"></i>
+                    MENU 						
+                </div>
+            </h2>
+                <li>
+                    <a href="/index.php/page/home">
+                        <i class="fa fa-home"></i> Home
+                    </a>
+                </li>
+                <li>
+                    <a href="/index.php/page/about-us">
+                        <i class="fa fa-info"></i> About Us
+                    </a>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="px-3 d-block dropdown-toggle"><i class="fa fa-th-large"></i>Services</a>
+                    <ul class="submenu list-unstyled bg-secondary mt-1">
+                        <?php
+                        // Assuming you have a database connection
+                        $category = $conn->query("SELECT * FROM categories ORDER BY name ASC");
+                        while($row = $category->fetch_assoc()):
+                        ?>
+                            <li class="category-item">
+                                <a href="#" class="px-3 py-2 d-block"><?php echo ucwords($row['name']); ?></a>
+                                <!-- Product Dropdown -->
+                                <ul class="product-dropdown list-unstyled bg-light mt-1">
+                                    <?php
+                                    $products = $conn->query("SELECT * FROM products WHERE category_id = ".$row['id']." ORDER BY rand()");
+                                    while($prod = $products->fetch_assoc()):
+                                    ?>
+                                        <li><a href="./index.php?page=view_product&c=<?php echo $prod['item_code']; ?>" target="_blank"><?php echo $prod['name']; ?></a></li>
+                                    <?php endwhile; ?>
+                                </ul>
+                            </li>
+                        <?php endwhile; ?>
+                    </ul>
+                </li>
+                <li>
+                    <a href="/index.php/page/contact-us">
+                        <i class="fa fa-address-book"></i> Contact Us
+                    </a>
+                </li>
+                <li>
+                    <a href="/index.php/page/our-service-provider">
+                        <i class="fa fa-users"></i> Our Service Provider
+                    </a>
+                </li>
+                <li>
+                    <a href="/index.php/page/rate-card">
+                        <i class="fas fa-rupee-sign"></i> Rate Card
+                    </a>
+                </li>
+                <li>
+                    <a href="/index.php/page/coupons-and-offers">
+                        <i class="fa fa-gift"></i> Coupons & Offers
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div><!-- End .side-menu-container -->
+</aside><!-- End .col-lg-3 -->
+
+  <div class="col-lg-9 margintp">
+    <div class="home-slider owl-carousel owl-theme">
+      <!-- Slide 1 -->
+      <div class="home-slide">
+        <div class="slide-bg" style="background-image: url('assets/download (1).jpg');"></div>
+        <div class="home-slide-content text-white">
+          <h3>GET WALL PAINTING AT <span>RS 2/Sq.Ft.</span></h3>
+          <h1>PAINTING SERVICE</h1>
+          <p>Painting Service In Jamshedpur</p>
+          <a href="https://www.oots.in/page/distemper" target="_blank" class="btn btn-dark">Book Now</a>
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="home-slide">
+        <div class="slide-bg" style="background-image: url('assets/download.jpg');"></div>
+        <div class="home-slide-content text-white">
+          <h3>GET DISCOUNT UPTO <span>RS 150</span></h3>
+          <h1>PEST CONTROL</h1>
+          <p>Pest Control Service In Jamshedpur</p>
+          <a href="https://www.oots.in/page/general-pest-control" target="_blank" class="btn btn-dark">Book Now</a>
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="home-slide">
+        <div class="slide-bg" style="background-image: url('assets/images.jpg');"></div>
+        <div class="home-slide-content text-white">
+          <h3>GET DISCOUNT UPTO <span>RS 150</span></h3>
+          <h1>CAR RENTAL</h1>
+          <p>Car Rental & Cab Service In Jamshedpur</p>
+          <a href="https://www.oots.in/page/sedan" target="_blank" class="btn btn-dark">Book Now</a>
+        </div>
+      </div>
+
+      <!-- Add more slides as needed -->
+    </div>
+  </div>
+</div>
+
+
+</div>
+ 
+<!-- Dynamic Category Display -->
+<div id="mobhide">
+  <div class="mg40">
+    <div class="services-slider owl-carousel owl-theme owl-dots-top">
+      <?php
+      // Fetch categories from the database
+      $category_query = $conn->query("SELECT * FROM categories ORDER BY name ASC");
+      while ($category = $category_query->fetch_assoc()) {
+        $icon = isset($category['icon']) ? $category['icon'] : 'fas fa-cogs'; // Default icon
+
+        // Dynamically create clickable categories
+        echo '<a href="javascript:void(0);" onclick="openModal(\'' . strtolower($category['name']) . '\')">
+                <div class="maincat">
+                  <i class="' . $icon . '"></i><br>' . ucwords($category['name']) . '
+                </div>
+              </a>';
+      }
+      ?>
+    </div>
+  </div>
+</div>
+
+<!-- Category Modals for Dynamic Product Display -->
+<?php
+// Fetch categories again to create separate modals
+$category_query = $conn->query("SELECT * FROM categories ORDER BY name ASC");
+while ($category = $category_query->fetch_assoc()) {
+  $category_name_lower = strtolower($category['name']);
+  echo '<div id="' . $category_name_lower . '" class="custom-modal">
+          <div class="custom-modal-dialog">
+            <div class="custom-modal-content">
+              <div class="custom-modal-header">
+                <h3>' . ucwords($category['name']) . '</h3>
+                <button type="button" class="close-btn" onclick="closeModal(\'' . $category_name_lower . '\')">&times;</button>
+              </div>
+
+              <div class="custom-modal-body">';
+  
+  // Fetch products for this specific category
+  $product_query = $conn->query("SELECT * FROM products WHERE category_id = " . $category['id']);
+  while ($product = $product_query->fetch_assoc()) {
+    $product_icon = isset($product['icon']) ? $product['icon'] : 'fas fa-cube'; // Default product icon
+
+    echo '<div class="box">
+            <a href="/index.php/service/' . strtolower(str_replace(' ', '-', $product['name'])) . '">
+              <i class="' . $product_icon . '"></i>
+              <p>' . ucwords($product['name']) . '</p>
+            </a>
+          </div>';
+  }
+
+  echo '    </div> <!-- End Modal Body -->
+          </div> <!-- End Modal Content -->
+        </div> <!-- End Modal Dialog -->
+      </div>'; // End Modal
+}
+?>
+
+  <div class="row">
+    <div class="col-md-3">
+      <div class="card card-outline card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Categories</h3>
+
+            <div class="card-tools">
+              <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-minus"></i>
+              </button>
+            </div>
+            <!-- /.card-tools -->
+          </div>
+        <div class="card-body">
+          <ul class="list-group">
+            <?php 
+            $category = $conn->query("SELECT * FROM categories order by name asc");
+            while($row = $category->fetch_assoc()):
+              $cname[$row['id']] =  ucwords($row['name']);
+            ?>
+              <li class="list-group-item">
+                <div class="icheck-primary d-inline">
+                  <input type="checkbox" id="chk<?php echo $row['id'] ?>" class="cat-filter" value="<?php echo $row['id'] ?>">
+                  <label for="chk<?php echo $row['id'] ?>"><small><?php echo ucwords($row['name']) ?></small></label>
+                </div>
+              </li>
+          <?php endwhile; ?>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-9 border-left">
+      <div class="container-fluid">
+        <div class="col-md-12"> 
+          <div class="row">
+              <?php
+                $products = $conn->query("SELECT * FROM products order by rand()");
+                while($row = $products->fetch_assoc()):
+                  $img = array();
+                  if(isset($row['item_code']) && !empty($row['item_code'])):
+                              if(is_dir('assets/uploads/products/'.$row['item_code'])):
+                                  $_fs = scandir('assets/uploads/products/'.$row['item_code']);
+                                foreach($_fs as $k => $v):
+                                    if(is_file('assets/uploads/products/'.$row['item_code'].'/'.$v) && !in_array($v,array('.','..'))):
+                                      $img[] = 'assets/uploads/products/'.$row['item_code'].'/'.$v;
+                            endif;
+                          endforeach;
+                        endif;
+                  endif;
+                  $trans = get_html_translation_table(HTML_ENTITIES,ENT_QUOTES);
+                    unset($trans["\""], $trans["<"], $trans[">"], $trans["<h2"]);
+                    $desc = strtr(html_entity_decode($row['description']),$trans);
+                    $desc=str_replace(array("<li>","</li>"), array("",", "), $desc);
+              ?>
+              <a class="prod-item text-dark" href="./index.php?page=view_product&c=<?php echo $row['item_code'] ?>" target="_blank" data-cat = '<?php echo $row['category_id'] ?>'>
+                <div class="card my-1 mx-1 solid " style="width: 12rem;">
+                  <div class="card-img-top item-img d-flex justify-content-center align-items-center">
+                    <img class="card-img-top" src="<?php echo isset($img[0]) ? $img[0] : '' ?>" alt="Product Image">
+                  </div>
+                  <div class="card-body border-top border-info">
+                    <h6 class="card-title"><?php echo $row['name'] ?></h6><br>
+                    <p class="mb-2 text-muted"><small><?php echo isset($cname[$row['category_id']]) ? $cname[$row['category_id']] : '' ?></small></p>
+                    <p class="card-text truncate"><?php echo strip_tags($desc) ?></p>
+                    <p class="text-info"><b>PHP <?php echo number_format($row['price'],2) ?></b></p>
+                  </div>
+                </div>
+                <span class="d-flex bg-info">
+                </span>
+              </a>
+            <?php endwhile; ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="row1">
+  <h2 class="sub-title">Latest Offers</h2>
+  <div class="clearfix"></div>
+
+  <div class="featured-products owl-carousel owl-theme owl-dots-top">
+    <!-- Start Slide -->
+    <div class="col-md-31">
+      <div class="banner banner-image">
+        <a target="_blank" href="https://yourwebsite.com/page/offer1">
+          <img src="assets/download (1).jpg" alt="Offer 1">
+        </a>
+      </div>
+    </div>
+
+    <!-- Repeat Slide -->
+    <div class="col-md-31">
+      <div class="banner banner-image">
+        <a target="_blank" href="https://yourwebsite.com/page/offer2">
+          <img src="assets/download.jpg" alt="Offer 2">
+        </a>
+      </div>
+    </div>
+
+    <div class="col-md-31">
+      <div class="banner banner-image">
+        <a target="_blank" href="https://yourwebsite.com/page/offer2">
+          <img src="assets/images.jpg" alt="Offer 3">
+        </a>
+      </div>
+    </div>
+
+    <!-- Add more slides as needed -->
+  </div>
+</div>
+
+
+
+
+</div>
+
+<style>
+  .margintp{
+
+  }
+  .item-img{
+    height: 13rem;
+    overflow:hidden;
+  }
+
+  /* Add smooth transition for card-body */
+  .card-body {
+    transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+    overflow: hidden;
+    max-height: 1000px; /* Ensure it is large enough to show content */
+  }
+
+  .card-body.collapsed {
+    max-height: 0;
+    padding: 0;
+  }
+
+  .carousel-inner img {
+    width: 100%;
+    height: 400px;
+  }
+  .mg40 { margin: 40px; }
+
+.services-slider a {
+  text-decoration: none; /* removes underline */
+}
+
+
+.maincat {
+  background: #f5f5f5;
+  padding: 20px;
+  text-align: center;
+  border-radius: 10px;
+  font-size: 16px;
+  color: #0088cc;
+  border: 2px solid #0088cc;
+  transition: all 0.3s ease;
+}
+
+.maincat:hover {
+  background: #0088cc;
+  color: #fff;
+  border-color: #0088cc;
+}
+
+.maincat i {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.owl-dots-top {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.owl-nav {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  pointer-events: none; /* allows clicks only on icons */
+}
+
+.owl-nav button {
+  pointer-events: auto; /* re-enable pointer events on icons only */
+  border: none;
+  background: transparent;
+  font-size: 32px;
+  color: #0088cc;
+  cursor: pointer;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.owl-nav button:hover {
+  transform: scale(1.3);
+  color: #006699;
+}
+.sub-title {
+  font-size: 28px;
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.banner-image img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  transition: transform 0.3s ease;
+}
+
+.banner-image img:hover {
+  transform: scale(1.05);
+}
+/* Slider Styling */
+.home-slider {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-slide {
+  position: relative;
+}
+
+.slide-bg {
+  background-size: cover;
+  background-position: center;
+  height: 400px; /* Adjust the height as per your design */
+}
+
+.home-slide-content {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  color: white;
+  text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+.home-slide-content h1 {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+.home-slide-content h3 {
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+}
+
+.home-slide-content p {
+  font-size: 1rem;
+  margin-bottom: 20px;
+}
+
+.home-slide-content .btn {
+  font-size: 1.1rem;
+  padding: 10px 20px;
+  background-color: #333;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.home-slide-content .btn:hover {
+  background-color: #666;
+}
+/* Sidebar container */
+.sidebar-home {
+  background-color: #fff;
+    padding: 0px 0PX;
+    position: static;
+    /* top: 0; */
+    overflow-y: revert;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    margin: 0px 0px;
+    height: fit-content;
+}
+.menucolor{
+  color: #465157;
+    font: 700 1.3rem / 1 "Open Sans", sans-serif;
+    text-transform: uppercase;
+    padding: 0.5rem 1.5rem;
+    background-color: #f4f4f4;
+    border-bottom: 1px solid #dae2e6;
+    margin: 0;
+}
+
+.menucolor:hover{
+    background-color: #f4f4f4;
+}
+/* Menu container styling */
+.side-menu-container {
+    font-family: Arial, sans-serif;
+    flex-grow: 1; /* Allow the container to expand */
+}
+
+/* Menu list styling */
+.side-nav ul.menu-vertical {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    flex-grow: 1; /* Ensure the menu expands to use available space */
+}
+
+/* Individual menu items */
+.side-nav li {
+    position: relative;
+    margin-bottom: 0; /* Remove bottom margin from the last item */
+    border-bottom: 1px solid #ddd; /* Line between each menu item */
+}
+
+/* Menu link styling */
+.side-nav a {
+    text-decoration: none;
+    color: #333;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease, padding-left 0.3s ease;
+    border-left: 4px solid transparent; /* Left border to highlight hover */
+    height: 50px; /* Set a consistent height for menu items */
+}
+
+/* Hover effect for menu items */
+.side-nav a:hover {
+    background-color: #0088cc; /* Background color change on hover */
+    color: #fff; /* Text color change on hover */
+    padding-left: 25px; /* Indent the text slightly on hover */
+    border-left-color: #fff; /* Highlight the left border when hovered */
+}
+
+/* Icon styling inside menu links */
+.side-nav i {
+    margin-right: 10px;
+    font-size: 18px; /* Slightly larger icons */
+}
+
+/* Submenu styling */
+.submenu {
+    display: none;
+    position: absolute;
+    left: 0px; /* Align submenu to the right of the parent menu item */
+    top: 35px;
+    background-color: #f8f8f8;
+    border-radius: 5px;
+    min-width: 200px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Soft shadow */
+    z-index: 10;
+    list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+/* Display submenu on hover of parent item */
+.side-nav li.has-dropdown:hover > .submenu {
+    display: block;
+}
+
+/* Submenu link styling */
+.submenu a {
+    padding: 10px 15px;
+    background-color: #f8f8f8;
+    color: #333;
+    text-decoration: none;
+    border-bottom: 1px solid #ddd;
+    transition: background-color 0.3s ease;
+}
+
+/* Submenu link hover effect */
+.submenu a:hover {
+    background-color: #0088cc;
+    color: #fff;
+}
+
+/* Active submenu item */
+.submenu a.active {
+    background-color: #0088cc;
+    color: #fff;
+}
+
+/* Adjust bottom space to fit the sidebar */
+.side-nav {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.custom-modal {
+  display: none; /* Show this with JS when needed */
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 9999;
+  overflow-y: auto;
+  padding: 40px 20px;
+}
+
+.custom-modal-dialog {
+  max-width: 800px;
+  margin: auto;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.custom-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #ddd;
+}
+
+.custom-modal-header h3 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.close-btn {
+  font-size: 28px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.custom-modal-body {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 20px;
+  gap: 20px;
+  justify-content: center;
+}
+
+.box {
+  width: 120px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.box a {
+  text-decoration: none;
+  color: #333;
+}
+
+.box i {
+  font-size: 48px;
+  color: #0e95d9;
+  margin-bottom: 10px;
+}
+
+.box p {
+  margin: 5px 0 0;
+  font-weight: 500;
+}
+
+.box:hover i {
+  color: #0e95d9;
+  transform: scale(1.1);
+}
+@keyframes fadeIn {
+  from {opacity: 0;}
+  to {opacity: 1;}
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .home-slide-content h1 {
+    font-size: 2rem;
+  }
+
+  .home-slide-content h3 {
+    font-size: 1.2rem;
+  }
+
+  .home-slide-content p {
+    font-size: 0.9rem;
+  }
+
+  .home-slide-content .btn {
+    font-size: 1rem;
+  }
+}
+
+
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+
+<script>
+  $('.prod-item').hover(function(){
+    $(this).find('.card').addClass('border border-info')
+  })
+  $('.prod-item').mouseleave(function(){
+    $(this).find('.card').removeClass('border border-info')
+  })
+  $('.cat-filter').change(function(){
+    _search()
+  })
+  function _search(){
+    var _f = $('#filter').val()
+        _f = _f.toLowerCase();
+    $('.prod-item').each(function(){
+        var txt = $(this).text().toLowerCase()
+        if(txt.includes(_f) == true){
+          if($('.cat-filter:checked').length > 0){
+            if($('.cat-filter[value="'+$(this).attr('data-cat')+'"]').prop('checked') == true){
+              $(this).toggle(true)
+            }else{
+              $(this).toggle(false)
+
+            }
+          }else{
+            $(this).toggle(true)
+          }
+
+        }else{
+            $(this).toggle(false)
+
+        }
+    })
+  }
+  $('#search').click(function(){
+    _search()
+  })
+  $('#filter').on('keypress',function(e){
+    if(e.which ==13){
+    _search()
+     return false; 
+    }
+  })
+  $('#filter').on('search', function () {
+      _search()
+  });
+  // Category Collapse Functionality
+  $(document).ready(function() {
+    $('[data-card-widget="collapse"]').click(function() {
+        var cardBody = $(this).closest('.card').find('.card-body');
+        // Toggle the collapse class for smooth transition
+        cardBody.toggleClass('collapsed');
+        
+        // Change the icon based on the visibility state
+        var icon = $(this).find('i');
+        if (cardBody.hasClass('collapsed')) {
+            icon.removeClass('fa-minus').addClass('fa-plus');
+        } else {
+            icon.removeClass('fa-plus').addClass('fa-minus');
+        }
+    });
+  });
+  $('.services-slider').owlCarousel({
+  loop: true,
+  margin: 25,
+  nav: true,
+  dots: true,
+  navText: [
+    '<i class="fas fa-chevron-left"></i>',
+    '<i class="fas fa-chevron-right"></i>'
+  ],
+  responsive: {
+    0: { items: 2 },
+    600: { items: 4 },
+    1000: { items: 6 }
+  }
+});
+$(document).ready(function(){
+    $(".featured-products").owlCarousel({
+      loop: true,
+      margin: 30,
+      nav: true,
+      dots: true,
+      navText: [
+        '<i class="fas fa-chevron-left"></i>',
+        '<i class="fas fa-chevron-right"></i>'
+      ],
+      responsive: {
+        0: { items: 1 },
+        600: { items: 2 },
+        1000: { items: 3 }
+      }
+    });
+  });
+  $(document).ready(function(){
+  $(".home-slider").owlCarousel({
+    loop: true,
+    margin: 10,
+    nav: true,
+    autoplay: true,
+    autoplayTimeout: 2000,
+    autoplayHoverPause: true,
+    responsive: {
+      0: {
+        items: 1
+      },
+      768: {
+        items: 1
+      },
+      1024: {
+        items: 1
+      }
+    }
+  });
+});
+
+document.querySelectorAll('.side-nav li.has-dropdown').forEach(item => {
+  item.addEventListener('mouseenter', () => {
+    const submenu = item.querySelector('.submenu');
+    submenu.style.display = 'block'; // Show the submenu on hover
+  });
+
+  item.addEventListener('mouseleave', () => {
+    const submenu = item.querySelector('.submenu');
+    submenu.style.display = 'none'; // Hide the submenu when hover ends
+  });
+});
+
+$(document).ready(function() {
+  $('.dropdown-toggle').click(function(e) {
+    $(this).next('.dropdown-menu').toggle();
+    e.stopPropagation();
+  });
+
+  // Hide dropdown on outside click
+  $(document).click(function() {
+    $('.dropdown-menu').hide();
+  });
+});
+
+function openModal(id) {
+  document.getElementById(id).style.display = "block";
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = "none";
+}
+
+  </script>

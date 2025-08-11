@@ -1,0 +1,186 @@
+/* Flipkart-style Search Bar Modifications */
+
+/* Override existing search bar styling to match Flipkart design */
+#search-bar .input-group {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+/* Search input field styling - Flipkart style */
+#search-bar .form-control.search-radius {
+  border: 1px solid #e0e0e0;
+  border-right: none;
+  border-radius: 2px 0 0 2px !important;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #212121;
+  background-color: #fff;
+  box-shadow: none;
+  outline: none;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Search input focus state */
+#search-bar .form-control.search-radius:focus {
+  border-color: #2874f0;
+  box-shadow: 0 0 0 2px rgba(40, 116, 240, 0.1);
+  background-color: #fff;
+}
+
+/* Search input placeholder styling */
+#search-bar .form-control.search-radius::placeholder {
+  color: #878787;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Search button styling - Flipkart blue */
+#search-bar .btn.search-radius {
+  background-color: #2874f0 !important;
+  border: 1px solid #2874f0 !important;
+  border-left: none !important;
+  border-radius: 0 2px 2px 0 !important;
+  color: #fff !important;
+  padding: 12px 20px;
+  font-size: 16px;
+  transition: all 0.2s ease-in-out;
+  box-shadow: none;
+  outline: none;
+}
+
+/* Search button hover state */
+#search-bar .btn.search-radius:hover {
+  background-color: #1c5cb8 !important;
+  border-color: #1c5cb8 !important;
+  transform: none;
+  box-shadow: 0 2px 6px rgba(40, 116, 240, 0.3);
+}
+
+/* Search button active/pressed state */
+#search-bar .btn.search-radius:active,
+#search-bar .btn.search-radius:focus {
+  background-color: #1c5cb8 !important;
+  border-color: #1c5cb8 !important;
+  box-shadow: 0 0 0 2px rgba(40, 116, 240, 0.2) !important;
+  outline: none !important;
+}
+
+/* Search icon styling */
+#search-bar .btn.search-radius i.fa-search {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Input group append styling */
+#search-bar .input-group-append {
+  z-index: 1;
+}
+
+/* Remove any existing border radius conflicts */
+#search-bar .input-group .form-control:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+#search-bar .input-group .btn:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Ensure proper alignment */
+#search-bar .input-group .form-control,
+#search-bar .input-group .btn {
+  height: 44px;
+  line-height: 1.5;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  #search-bar .form-control.search-radius {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  
+  #search-bar .btn.search-radius {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+  
+  #search-bar .input-group .form-control,
+  #search-bar .input-group .btn {
+    height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  #search-bar .form-control.search-radius {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  
+  #search-bar .btn.search-radius {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  
+  #search-bar .input-group .form-control,
+  #search-bar .input-group .btn {
+    height: 36px;
+  }
+}
+
+/* Search results dropdown styling (maintaining Flipkart theme) */
+#search-results {
+  border: 1px solid #e0e0e0;
+  border-top: none;
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+}
+
+/* Mobile search button for small screens */
+#mobile-search-toggle {
+  color: #2874f0 !important;
+  background-color: transparent !important;
+  border: none !important;
+  transition: color 0.2s ease-in-out;
+}
+
+#mobile-search-toggle:hover {
+  color: #1c5cb8 !important;
+}
+
+/* Ensure search bar container maintains proper spacing */
+#search-bar .input-group.w-75 {
+  max-width: 500px;
+  width: 100% !important;
+}
+
+/* Additional focus improvements */
+#search-bar .form-control.search-radius:focus,
+#search-bar .btn.search-radius:focus {
+  z-index: 3;
+}
+
+/* Override any conflicting Bootstrap styles */
+.form-control:focus {
+  border-color: #2874f0 !important;
+  box-shadow: 0 0 0 0.2rem rgba(40, 116, 240, 0.1) !important;
+}
+
+/* Sticky navbar search bar adjustments */
+#secondaryNavbar.scrolled #search-bar .form-control.search-radius:focus {
+  border-color: #2874f0;
+  box-shadow: 0 0 0 2px rgba(40, 116, 240, 0.1);
+}
+
+#secondaryNavbar.scrolled #search-bar .btn.search-radius {
+  background-color: #2874f0 !important;
+  border-color: #2874f0 !important;
+}
+
+#secondaryNavbar.scrolled #search-bar .btn.search-radius:hover {
+  background-color: #1c5cb8 !important;
+  border-color: #1c5cb8 !important;
+}
